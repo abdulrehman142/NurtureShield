@@ -7,15 +7,15 @@ corrected NurtureShield research outputs.
 Final production system:
 - Model: HistGradientBoostingClassifier
 - Feature count: 31
-- Production threshold: 0.30
+- Production threshold: 0.50
 
 Important evaluation note:
 - final_test_metrics.json stores held-out test results evaluated
   at threshold 0.24.
-- The production threshold 0.30 was selected separately using
+- The production threshold 0.50 was selected separately using
   validation threshold analysis.
 - Therefore, the held-out confusion matrix must be reported as
-  an evaluation-threshold-0.24 result, not as a threshold-0.30
+  an evaluation-threshold-0.24 result, not as a threshold-0.50
   production confusion matrix.
 
 Generated files:

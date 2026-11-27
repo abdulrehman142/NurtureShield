@@ -6,7 +6,7 @@ const result = {
   url: "https://example.com",
   prediction: "legitimate",
   malicious_probability: 0.268,
-  risk_level: "moderate",
+  risk_level: "low",
   observed_characteristics: [],
 };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status });
@@ -102,4 +102,12 @@ test("untrusted backend origins are rejected", () => {
   for (const origin of ["http://attacker.example", "https://trusted.example/path", "not-a-url"]) {
     assert.throws(() => createApiClient({ origin }));
   }
+});
+
+test("trusted-host decisions have no numerical model score", () => {
+  const trusted = { ...result, decision_source: "trusted_host", malicious_probability: null };
+  assert.equal(validateAssessment(trusted), trusted);
+  assert.throws(() => validateAssessment({ ...trusted, malicious_probability: 0 }));
+  assert.throws(() => validateAssessment({ ...trusted, risk_level: "high" }));
+  assert.throws(() => validateAssessment({ ...result, risk_level: "moderate" }));
 });

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { displayRisk, displayError } from '../presentation.js';
 test('UI bands align to server classification without altering probability or decision',()=>{
- for(const [p,prediction,expected] of [[0,'legitimate','low'],[.268,'legitimate','low'],[.29999,'legitimate','low'],[.3,'malicious','moderate'],[.49999,'malicious','moderate'],[.5,'malicious','elevated'],[.79999,'malicious','elevated'],[.8,'malicious','high'],[1,'malicious','high']]){
-  const result=Object.freeze({prediction,malicious_probability:p,risk_level:'moderate'});
+ for(const [p,prediction,expected] of [[0,'legitimate','low'],[.268,'legitimate','low'],[.29999,'legitimate','low'],[.49999,'legitimate','low'],[.5,'malicious','moderate'],[.65,'malicious','elevated'],[.79999,'malicious','elevated'],[.8,'malicious','high'],[1,'malicious','high']]){
+  const result=Object.freeze({prediction,malicious_probability:p,risk_level:expected});
   assert.equal(displayRisk(result),expected);assert.equal(result.malicious_probability,p);assert.equal(result.prediction,prediction);
  }
 });

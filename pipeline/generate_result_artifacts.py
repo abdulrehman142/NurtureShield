@@ -13,7 +13,7 @@ This script:
 Important:
 - Held-out test metrics/confusion matrix in final_test_metrics.json were
   evaluated at threshold 0.24.
-- Production threshold 0.30 was selected separately from validation analysis.
+- The checker uses the threshold in model/final_model_config.json.
 """
 
 from pathlib import Path
@@ -35,7 +35,7 @@ OUTPUT = ROOT / "Result_Artifacts"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 TEST_EVALUATION_THRESHOLD = 0.24
-PRODUCTION_THRESHOLD = 0.30
+PRODUCTION_THRESHOLD = json.loads((ROOT / "model/final_model_config.json").read_text())["threshold"]
 
 plt.rcParams.update({
     "figure.dpi": 150,
@@ -979,12 +979,10 @@ summary_lines = [
         f"{TEST_EVALUATION_THRESHOLD:.2f}."
     ),
     (
-        "- Threshold 0.30 was selected separately from validation "
-        "analysis as the production operating threshold."
+        f"- The current model cutoff is {PRODUCTION_THRESHOLD:.2f}. Trusted-host decisions bypass scoring."
     ),
     (
-        "- The held-out 0.24 confusion matrix must therefore not be "
-        "presented as a 0.30 production confusion matrix."
+        "- The validation sweep measures the classifier. The complete deployed policy also normalizes URLs and applies hostname trust."
     ),
     "",
     "Recommended report artifacts:",

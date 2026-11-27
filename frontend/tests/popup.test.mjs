@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-const assessment=(overrides={})=>({url:'https://example.com',prediction:'legitimate',risk_level:'moderate',malicious_probability:.268,observed_characteristics:[],...overrides});
+const assessment=(overrides={})=>({url:'https://example.com',prediction:'legitimate',risk_level:'low',malicious_probability:.268,observed_characteristics:[],...overrides});
 async function setup(query='') {
  const {document,window}=parseHTML(await readFile(new URL('../popup.html',import.meta.url),'utf8'));
  globalThis.document=document;globalThis.location=new URL('chrome-extension://'+'a'.repeat(32)+'/popup.html'+query);
@@ -33,9 +33,9 @@ test('malicious result, many indicators and long URL are inert; retained URL can
  const {document,window,state,$,load}=await setup();await load();
  const url='https://example.com/'+ 'a'.repeat(7800) + '<img src=x onerror=alert(1)>';
  const indicators=Array.from({length:30},(_,i)=>`Indicator ${i}: <img src="https://forbidden.example">`);
- state.reply={result:assessment({url,prediction:'malicious',risk_level:'elevated',malicious_probability:.632,observed_characteristics:indicators})};
+ state.reply={result:assessment({url,prediction:'malicious',risk_level:'elevated',malicious_probability:.732,observed_characteristics:indicators})};
  $('url').value='https://example.com';$('checker').dispatchEvent(new window.Event('submit',{cancelable:true}));await tick();
- assert.equal($('verdict').textContent,'Potentially malicious link detected');assert.equal($('risk').textContent,'elevated risk');assert.equal($('probability').textContent,'63.2%');
+ assert.equal($('verdict').textContent,'Potentially malicious link detected');assert.equal($('risk').textContent,'elevated risk');assert.equal($('probability').textContent,'73.2%');
  assert.match($('safety').textContent,/Avoid opening/);assert.equal($('full-url').textContent,url);assert.equal($('checked-url').textContent,url);
  assert.equal($('characteristics').children.length,30);assert.equal($('result').querySelectorAll('img,iframe,a').length,0);
  assert.equal($('no-characteristics').hidden,true);assert.match(document.querySelector('.disclaimer').textContent,/not causal explanations/);
@@ -60,4 +60,16 @@ test('right-click result job uses the same redesigned result and can return to i
  state.reply={job:{id:'context-result',url:'https://example.com',createdAt:Date.now(),phase:'done',result:assessment()}};
  await load();await tick();assert.equal(sent[0].type,'job');assert.equal(sent[0].id,'context-result');assert.equal($('result').hidden,false);assert.equal($('risk').textContent,'low risk');
  $('another').dispatchEvent(new window.Event('click'));assert.equal($('input-view').hidden,false);assert.equal($('result').hidden,true);
+});
+test('trusted result identifies the policy and hides the probability meter', async () => {
+  const {window,state,$,load} = await setup();
+  await load();
+  state.reply = { result: assessment({ url: 'www.youtube.com/watch?v=abc',
+    decision_source: 'trusted_host', malicious_probability: null }) };
+  $('url').value = state.reply.result.url;
+  $('checker').dispatchEvent(new window.Event('submit', {cancelable: true}));
+  await tick();
+  assert.equal($('verdict').textContent, 'Allowed by trusted-host policy');
+  assert.equal($('score').hidden, true);
+  assert.equal($('probability').textContent, 'Not scored');
 });

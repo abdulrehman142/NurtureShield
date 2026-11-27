@@ -13,10 +13,10 @@ const browserFetch=async(url,options)=>{
  return fetch(url,{...options,headers:{...options.headers,Origin:extensionOrigin}});
 };
 const analyze=createApiClient({origin,fetchImpl:browserFetch});
-for(const [base,expected] of [['example.com',.268],['wikipedia.org',.276]]){
+for(const [base,expected] of [['example.com',.268],['wikipedia.org',null]]){
  const probabilities=[];
  for(const scheme of ['','http://','https://']){
-  const result=await analyze(scheme+base);assert.equal(result.prediction,'legitimate');assert.ok(Math.abs(result.malicious_probability-expected)<.002);probabilities.push(result.malicious_probability);
+  const result=await analyze(scheme+base);assert.equal(result.prediction,'legitimate');if(expected===null)assert.equal(result.malicious_probability,null);else assert.ok(Math.abs(result.malicious_probability-expected)<.002);probabilities.push(result.malicious_probability);
  }
  assert.equal(new Set(probabilities).size,1);console.log(base,probabilities[0],'legitimate; all schemes identical');
 }

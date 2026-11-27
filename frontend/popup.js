@@ -39,16 +39,20 @@ function showResult(data) {
   $("risk").textContent = `${risk} risk`;
   $("result").dataset.risk = risk;
   $("verdict").textContent = malicious ? "Potentially malicious link detected" : "No malicious URL pattern detected";
+  const trusted = result.decision_source === "trusted_host";
+  if (trusted) $("verdict").textContent = "Allowed by trusted-host policy";
+  $("score").hidden = trusted;
   $("checked-url").textContent = result.url;
   $("full-url").textContent = result.url;
   document.querySelector(".url-details").open = false;
-  $("probability").textContent = `${(result.malicious_probability * 100).toFixed(1)}%`;
+  $("probability").textContent = trusted ? "Not scored" : `${(result.malicious_probability * 100).toFixed(1)}%`;
   $("score").setAttribute("aria-valuenow", String(result.malicious_probability * 100));
   $("score").setAttribute("aria-valuetext", `${(result.malicious_probability * 100).toFixed(1)}% malicious probability`);
   $("score-fill").style.width = `${result.malicious_probability * 100}%`;
   $("safety").textContent = malicious
     ? "Avoid opening this link unless you trust its source and have independently verified the destination."
     : "No malicious URL pattern was detected by NurtureShield. This does not guarantee that the destination or its content is safe.";
+  if (trusted) $("safety").textContent = "The hostname is on the trusted list. Individual pages, videos, and redirect destinations are unchecked.";
   $("characteristics").replaceChildren(...result.observed_characteristics.map(text => {
     const li = document.createElement("li"); li.textContent = text; return li;
   }));

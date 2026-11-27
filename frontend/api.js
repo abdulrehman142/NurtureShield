@@ -11,7 +11,7 @@ export function validateUrl(value) {
     throw new ShieldError("validation", "Enter a link of up to 8,192 characters without spaces or control characters.");
   }
   try {
-    const parsed = new URL(text.includes("://") ? text : `https://${text}`);
+    const parsed = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
     if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname ||
         (!parsed.hostname.includes(".") && !parsed.hostname.startsWith("["))) throw new Error();
   } catch { throw new ShieldError("validation", "Enter a valid HTTP(S) URL or domain name."); }
@@ -20,13 +20,16 @@ export function validateUrl(value) {
 }
 
 export function validateAssessment(data) {
+  const trusted = data?.decision_source === "trusted_host";
+  const validScore = trusted ? data.malicious_probability === null && data.prediction === "legitimate"
+    : Number.isFinite(data?.malicious_probability) && data.malicious_probability >= 0 && data.malicious_probability <= 1;
   if (!data || typeof data.url !== "string" || data.url.length > MAX_URL_LENGTH ||
       !["malicious", "legitimate"].includes(data.prediction) ||
-      !Number.isFinite(data.malicious_probability) || data.malicious_probability < 0 || data.malicious_probability > 1 ||
+      !validScore || ((data.prediction === "legitimate") !== (data.risk_level === "low")) ||
       !["low", "moderate", "elevated", "high"].includes(data.risk_level) ||
       !Array.isArray(data.observed_characteristics) || data.observed_characteristics.length > 50 ||
       data.observed_characteristics.some(item => typeof item !== "string" || item.length > 1000)) {
-    throw new ShieldError("response", "NurtureNet returned an unexpected response. Please try again.");
+    throw new ShieldError("response", "NurtureShield returned an unexpected response. Please try again.");
   }
   return data;
 }
@@ -52,7 +55,7 @@ export function createApiClient({ origin = API_ORIGIN, fetchImpl = globalThis.fe
       if (response.status === 429) throw new ShieldError("rate", "Too many checks. Please wait and try again.");
       if (!response.ok) throw new ShieldError("service", "NurtureShield is temporarily unavailable. Please try again later.");
       try { return await response.json(); }
-      catch { throw new ShieldError("response", "NurtureNet returned an unexpected response. Please try again."); }
+      catch { throw new ShieldError("response", "NurtureShield returned an unexpected response. Please try again."); }
     }
     try {
       return validateAssessment(await request("/api/v1/nurtureshield/analyze", {
@@ -62,7 +65,7 @@ export function createApiClient({ origin = API_ORIGIN, fetchImpl = globalThis.fe
     } catch (error) {
       if (error instanceof ShieldError) throw error;
       throw new ShieldError(controller.signal.aborted ? "timeout" : "network",
-        controller.signal.aborted ? "Analysis timed out. Please try again." : "Unable to reach NurtureNet. Check that the configured server is running.");
+        controller.signal.aborted ? "Analysis timed out. Please try again." : "Unable to reach NurtureShield. Check that the configured server is running.");
     } finally { clearTimeout(timer); }
   };
 }

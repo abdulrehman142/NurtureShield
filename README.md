@@ -14,7 +14,7 @@ NurtureShield is a machine-learning-based security tool that detects potentially
 - Performs URL analysis without visiting the destination
 - Uses corrected URL canonicalization to reduce representation bias
 - Provides probability-based malicious URL detection
-- Supports integration with a web application and browser extension
+- Available as a Chromium extension and as a URL checker in the NurtureNet guardian dashboard.
 
 ## How It Works
 
@@ -48,13 +48,17 @@ The checker normalizes a leading `www.`, so `google.com` and `www.google.com` ag
 ```text
 NurtureShield/
 ├── Dataset/
-│   └── malicious_phish.csv
+│   └── malicious_phish.csv  # separately downloaded for reproducibility
 ├── pipeline/
 │   └── nurtureshield_corrected_pipeline.py
 ├── model/
 │   ├── features.py
 │   ├── final_model_config.json
 │   └── hist_gradient_boosting.joblib
+├── frontend/
+│   └── Chromium extension and setup instructions
+├── Result_Artifacts/
+│   └── report figures and evaluation artifacts
 ├── results/
 │   └── evaluation and robustness results
 ├── requirements.txt
@@ -77,9 +81,15 @@ The dataset contains four URL categories:
 
 For binary classification, phishing, defacement, and malware URLs are treated as **malicious**, while benign URLs are treated as **legitimate**.
 
-The dataset is not included in this repository. Download `malicious_phish.csv` from Kaggle and place it inside the `Dataset/` directory.
+The dataset is not included in this repository. For reproducibility, download `malicious_phish.csv` separately from Kaggle and place it at `Dataset/malicious_phish.csv`.
 
-## Setup
+## Run the Prototype
+
+1. Follow the [standalone backend setup](https://github.com/abdulrehman142/nurtureshield_backend#run) to start the shared NurtureShield API.
+2. Follow [frontend/README.md](frontend/README.md) to load `NurtureShield/frontend` as an unpacked Chrome extension. Configure its extension ID in `NURTURESHIELD_EXTENSION_IDS` on the backend it calls.
+3. Follow the [NurtureNet setup](../nurturenet/README.md) and [frontend setup](https://github.com/abdulrehman142/nurturenet_frontend#frontend-commands). Set `NURTURESHIELD_API_URL` on the Next.js server to the standalone API origin, then open `/nurtureshield` from the guardian dashboard. If an internal key is required, set the same `NURTURESHIELD_INTERNAL_API_KEY` on the Next.js server and the NurtureShield backend.
+
+## Training Setup
 
 Clone the repository:
 
