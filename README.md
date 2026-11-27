@@ -23,6 +23,7 @@ URL
  │
  ▼
 URL Canonicalization
+ ├── Exact trusted-host match on a standard port → Legitimate / Low (no model score)
  │
  ▼
 31-Feature Extraction
@@ -34,11 +35,13 @@ HistGradientBoosting Model
 Malicious Probability
  │
  ▼
-Decision Threshold (0.30)
+Decision Threshold (0.50)
  │
- ├── Legitimate
- └── Malicious
+ ├── Below 0.50 → Legitimate / Low
+ └── 0.50 or above → Malicious (Moderate from 0.50, Elevated from 0.65, High from 0.80)
 ```
+
+The checker normalizes a leading `www.`, so `google.com` and `www.google.com` agree. The trusted-host list includes `youtube.com`, `google.com`, `wikipedia.org`, `en.wikipedia.org`, and `khanacademy.org`. Both `https://www.youtube.com/watch?v=abc` and `en.wikipedia.org/wiki/Flower` receive a low-risk verdict based on the hostname. The check does not inspect individual videos or pages. On the model path, simple pagination, language, and campaign parameters are excluded before scoring.
 
 ## Project Structure
 
@@ -123,7 +126,7 @@ python pipeline/nurtureshield_corrected_pipeline.py \
 | Classification | Binary |
 | Legitimate Label | 0 |
 | Malicious Label | 1 |
-| Decision Threshold | 0.30 |
+| Decision Threshold | 0.50 |
 | Analysis | URL-only |
 
 The final trained model and production feature extractor are available in the `model/` directory.
