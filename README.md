@@ -15,6 +15,7 @@ NurtureShield is a machine-learning-based security tool that detects potentially
 - Uses corrected URL canonicalization to reduce representation bias
 - Provides probability-based malicious URL detection
 - Available as a Chromium extension and as a URL checker in the NurtureNet guardian dashboard.
+- Uses the standalone [NurtureShield backend](https://github.com/abdulrehman142/nurtureshield_backend) for production URL analysis.
 
 ## How It Works
 
@@ -51,10 +52,6 @@ NurtureShield/
 │   └── malicious_phish.csv  # separately downloaded for reproducibility
 ├── pipeline/
 │   └── nurtureshield_corrected_pipeline.py
-├── model/
-│   ├── features.py
-│   ├── final_model_config.json
-│   └── hist_gradient_boosting.joblib
 ├── frontend/
 │   └── Chromium extension and setup instructions
 ├── Result_Artifacts/
@@ -65,6 +62,11 @@ NurtureShield/
 ├── .gitignore
 └── README.md
 ```
+
+The API and production model are maintained separately in the
+[NurtureShield backend repository](https://github.com/abdulrehman142/nurtureshield_backend).
+This repository contains the browser extension, training pipeline, dataset
+instructions, and model evaluation materials.
 
 ## Dataset
 
@@ -139,7 +141,9 @@ python pipeline/nurtureshield_corrected_pipeline.py \
 | Decision Threshold | 0.50 |
 | Analysis | URL-only |
 
-The final trained model and production feature extractor are available in the `model/` directory.
+The pipeline writes trained model artifacts to the output directory you provide.
+The production model and inference service are maintained in the
+[standalone backend repository](https://github.com/abdulrehman142/nurtureshield_backend).
 
 ## Security Note
 

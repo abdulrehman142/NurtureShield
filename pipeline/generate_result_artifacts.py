@@ -13,7 +13,7 @@ This script:
 Important:
 - Held-out test metrics/confusion matrix in final_test_metrics.json were
   evaluated at threshold 0.24.
-- The checker uses the threshold in model/final_model_config.json.
+- The production backend uses a threshold of 0.50.
 """
 
 from pathlib import Path
@@ -35,7 +35,7 @@ OUTPUT = ROOT / "Result_Artifacts"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 TEST_EVALUATION_THRESHOLD = 0.24
-PRODUCTION_THRESHOLD = json.loads((ROOT / "model/final_model_config.json").read_text())["threshold"]
+PRODUCTION_THRESHOLD = 0.50
 
 plt.rcParams.update({
     "figure.dpi": 150,

@@ -9,7 +9,9 @@ training-only benign host-only counterfactual augmentation, compares models,
 selects the decision threshold on validation data, verifies scheme invariance,
 and exports corrected evaluation and production artifacts.
 
-The training experiment selects its evaluation threshold on validation data. The checker reads its separate operating threshold from model/final_model_config.json. Final artifacts are written under
+The training experiment selects its evaluation threshold on validation data.
+The report-artifact generator uses the production operating threshold of 0.50.
+Final artifacts are written under
 ``Output/Corrected_Research/``, including ``features.py``,
 ``hist_gradient_boosting.joblib``, ``final_model_config.json``, and corrected
 CSV/JSON evaluation outputs. This module performs URL analysis as text only;

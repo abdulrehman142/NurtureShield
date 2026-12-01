@@ -17,7 +17,7 @@ try {
  assert.equal(await page.locator('h1').textContent(),'NurtureShield');
  await page.getByRole('button',{name:'Check Link',exact:true}).click();
  await page.getByRole('alert').waitFor({state:'visible'});
- assert.match(await page.getByRole('alert').textContent(),/Paste a link/);
+ assert.match(await page.getByRole('alert').textContent(),/Paste a valid web address/);
  console.log('Native Chromium MV3 load and popup validation passed.');
 } finally {
  if(browser)await browser.close();
